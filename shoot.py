@@ -196,7 +196,7 @@ while True:
 
     for bullet in bullets:
         if bullet.state != 'hit':
-            my_draw.rectangle(tuple(bullet.position), outline = bullet.outline, fill = (0, 0, 255))
+            my_draw.ellipse(tuple(bullet.position), outline = bullet.outline, fill = (255, 255, 255))
         else:
             bullets.remove(bullet);
 
