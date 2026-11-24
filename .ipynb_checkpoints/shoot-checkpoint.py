@@ -96,7 +96,7 @@ class Enemy:
         self.state = 'alive'
         self.position = np.array([spawn_position[0] - 20, spawn_position[1] - 20, spawn_position[0] + 20, spawn_position[1] + 20])
         self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
-        self.outline = "#00FF00"
+        self.outline = "#000000"
         self.maxhp = 10;
         self.hp = self.maxhp;
         self.speed = 5;
