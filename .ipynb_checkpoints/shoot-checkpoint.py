@@ -64,7 +64,6 @@ my_draw = ImageDraw.Draw(my_image) #그리는 도구!
 
 def overlap(p1, p2):
     return abs(p1[0] - p2[0]) < ((p1[2] - p1[0]) + (p2[2] - p2[0])) / 2 and abs(p1[1] - p2[1]) < ((p1[3] - p1[1]) + (p2[3] - p2[1])) / 2;
-    return ego_position[0] >= other_position[0] and ego_position[1] > other_position[1] and ego_position[2] < other_position[2] and ego_position[3] < other_position[3];
 
 class Character:
     def __init__(self, width, height):
