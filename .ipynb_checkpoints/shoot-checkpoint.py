@@ -116,7 +116,9 @@ class Bullet:
             collision = self.overlap(self.position, enemy.position)
             
             if collision:
-                enemy.state = 'die'
+                enemy.hp -= 2;
+                if enemy.hp <= 0:
+                    enemy.state = 'die';
                 self.state = 'hit'
 
     def overlap(self, ego_position, other_position):
