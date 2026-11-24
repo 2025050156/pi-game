@@ -188,7 +188,13 @@ while True:
     for enemy in enemys_list:
         if enemy.state != 'die':
             enemy.move();
-            my_draw.ellipse(tuple(enemy.position), outline = enemy.outline, fill = (255, 0, 0))
+            my_draw.ellipse(tuple(enemy.position), outline = enemy.outline, fill = (255, 128, 64))
+            lefteyex = int(enemy.position[0] + (enemy.position[2] - enemy.position[0]) / 4);
+            righteyex = int(enemy.position[2] - (enemy.position[2] - enemy.position[0]) / 4 - 6);
+            eyey = int(enemy.position[1] + (enemy.position[2] - enemy.position[0]) / 4);
+            my_draw.ellipse((lefteyex, eyey, lefteyex + 5, eyey + 5), outline = '#000000', fill = (0, 0, 0));
+            my_draw.ellipse((righteyex, eyey, righteyex + 5, eyey + 5), outline = '#000000', fill = (0, 0, 0));
+            my_draw.ellipse((enemy.position[0] + 12, enemy.position[3] - 18, enemy.position[2] - 12, enemy.position[3] - 8), outline = '#000000', fill = (128, 64, 64));
             my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[2], enemy.position[1] - 0), outline = '#000000', fill = (255, 255, 255));
             my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[0] + int((enemy.position[2] - enemy.position[0]) * (enemy.hp / enemy.maxhp)), enemy.position[1] - 0), outline = '#000000', fill = (255, 0, 0));
         else:
