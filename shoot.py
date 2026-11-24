@@ -69,16 +69,14 @@ class Character:
         self.position = np.array([width/2 - 20, height/2 + 70, width/2 + 20, height/2 + 100])
         # 총알 발사를 위한 캐릭터 중앙 점 추가
         self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
-        self.outline = "#FFFFFF"
+        self.outline = "#000000"
 
     def move(self, command = None):
         if command['move'] == False:
             self.state = None
-            self.outline = "#FFFFFF" #검정색상 코드!
         
         else:
             self.state = 'move'
-            self.outline = "#FF0000" #빨강색상 코드!
 
             if command['left_pressed']:
                 self.position[0] -= 5
@@ -98,6 +96,7 @@ class Enemy:
         self.position = np.array([spawn_position[0] - 25, spawn_position[1] - 25, spawn_position[0] + 25, spawn_position[1] + 25])
         self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
         self.outline = "#00FF00"
+        self.hp = 10;
 
 class Bullet:
     def __init__(self, position):
@@ -172,7 +171,7 @@ while True:
         
     #그리는 순서가 중요합니다. 배경을 먼저 깔고 위에 그림을 그리고 싶었는데 그림을 그려놓고 배경으로 덮는 결과로 될 수 있습니다.
     my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (64, 64, 128, 100))
-    my_draw.ellipse(tuple(my_circle.position), outline = my_circle.outline, fill = (0, 0, 0))
+    my_draw.ellipse(tuple(my_circle.position), outline = my_circle.outline, fill = (255, 255, 0))
     
     for enemy in enemys_list:
         if enemy.state != 'die':
