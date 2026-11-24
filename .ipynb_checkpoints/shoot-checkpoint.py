@@ -182,7 +182,7 @@ while True:
         bullet.move()
         
     #그리는 순서가 중요합니다. 배경을 먼저 깔고 위에 그림을 그리고 싶었는데 그림을 그려놓고 배경으로 덮는 결과로 될 수 있습니다.
-    my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (64, 64, 128, 100))
+    my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (64, 128, 64, 100))
     my_draw.ellipse(tuple(my_circle.position), outline = my_circle.outline, fill = (255, 255, 0))
     
     for enemy in enemys_list:
