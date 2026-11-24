@@ -96,7 +96,8 @@ class Enemy:
         self.position = np.array([spawn_position[0] - 25, spawn_position[1] - 25, spawn_position[0] + 25, spawn_position[1] + 25])
         self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
         self.outline = "#00FF00"
-        self.hp = 10;
+        self.maxhp = 10;
+        self.hp = self.maxhp;
 
 class Bullet:
     def __init__(self, position):
@@ -178,6 +179,8 @@ while True:
     for enemy in enemys_list:
         if enemy.state != 'die':
             my_draw.ellipse(tuple(enemy.position), outline = enemy.outline, fill = (255, 0, 0))
+            my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[2], enemy.position[1] - 0), outline = '#000000', fill = (255, 255, 255));
+            my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[0] + int((enemy.position[2] - enemy.position[0]) * (enemy.hp / enemy.maxhp)), enemy.position[1] - 0), outline = '#000000', fill = (255, 0, 0));
         else:
             enemys_list.remove(enemy);
 
