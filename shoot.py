@@ -114,7 +114,7 @@ class Bullet:
         self.damage = 10;
         self.position = np.array([position[0]-3, position[1]-3, position[0]+3, position[1]+3])
         self.state = None
-        self.outline = "#0000FF"
+        self.outline = "#404040"
 
     def move(self):
         self.position[1] -= self.speed;
