@@ -70,6 +70,7 @@ class Character:
         # 총알 발사를 위한 캐릭터 중앙 점 추가
         self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
         self.outline = "#000000"
+        self.speed = 10;
 
     def move(self, command = None):
         if command['move'] == False:
@@ -79,12 +80,12 @@ class Character:
             self.state = 'move'
 
             if command['left_pressed']:
-                self.position[0] -= 5
-                self.position[2] -= 5
+                self.position[0] -= self.speed;
+                self.position[2] -= self.speed;
                 
             if command['right_pressed']:
-                self.position[0] += 5
-                self.position[2] += 5
+                self.position[0] += self.speed;
+                self.position[2] += self.speed;
                 
         #center update
         self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2]) 
@@ -93,17 +94,24 @@ class Enemy:
     def __init__(self, spawn_position):
         self.appearance = 'circle'
         self.state = 'alive'
-        self.position = np.array([spawn_position[0] - 25, spawn_position[1] - 25, spawn_position[0] + 25, spawn_position[1] + 25])
+        self.position = np.array([spawn_position[0] - 20, spawn_position[1] - 20, spawn_position[0] + 20, spawn_position[1] + 20])
         self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
         self.outline = "#00FF00"
         self.maxhp = 10;
         self.hp = self.maxhp;
+        self.speed = 5;
+
+    def move(self):
+        self.position[1] += self.speed;
+        self.position[3] += self.speed;
+        if self.position[1] >= 250:
+            self.state = 'die';
 
 class Bullet:
     def __init__(self, position):
         self.appearance = 'rectangle'
-        self.speed = 10
-        self.damage = 10
+        self.speed = 10;
+        self.damage = 10;
         self.position = np.array([position[0]-3, position[1]-3, position[0]+3, position[1]+3])
         self.state = None
         self.outline = "#0000FF"
@@ -137,14 +145,15 @@ class Bullet:
 # 잔상이 남지 않는 코드 & 대각선 이동 가능
 my_circle = Character(joystick.width, joystick.height)
 my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (255, 255, 255, 100))
-enemy_1 = Enemy((50, 50))
-enemy_2 = Enemy((200, 200))
-enemy_3 = Enemy((150, 50))
 
-enemys_list = [enemy_1, enemy_2, enemy_3]
+enemys_list = []
 
 bullets = []
+tick = 0;
 while True:
+    tick += 1;
+    if tick % 15 == 0:
+        enemys_list.append(Enemy((random.randint(0, 250), 0)));
     command = {'move': False, 'up_pressed': False , 'down_pressed': False, 'left_pressed': False, 'right_pressed': False}
     
     if not joystick.button_U.value:  # up pressed
@@ -178,6 +187,7 @@ while True:
     
     for enemy in enemys_list:
         if enemy.state != 'die':
+            enemy.move();
             my_draw.ellipse(tuple(enemy.position), outline = enemy.outline, fill = (255, 0, 0))
             my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[2], enemy.position[1] - 0), outline = '#000000', fill = (255, 255, 255));
             my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[0] + int((enemy.position[2] - enemy.position[0]) * (enemy.hp / enemy.maxhp)), enemy.position[1] - 0), outline = '#000000', fill = (255, 0, 0));
