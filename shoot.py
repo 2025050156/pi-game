@@ -84,11 +84,11 @@ class Character:
         else:
             self.state = 'move'
 
-            if command['left_pressed']:
+            if command['left_pressed'] and self.position[0] >= -0:
                 self.position[0] -= self.speed;
                 self.position[2] -= self.speed;
                 
-            if command['right_pressed']:
+            if command['right_pressed'] and self.position[2] <= joystick.width + 0:
                 self.position[0] += self.speed;
                 self.position[2] += self.speed;
                 
@@ -248,9 +248,9 @@ while True:
         for item in items:
             if item.state == 'taken':
                 if item.type == 1:
-                    bulletspeedtimer = 100;
+                    bulletspeedtimer = 450;
                 elif item.type == 2:
-                    bulletdamagetimer = 100;
+                    bulletdamagetimer = 450;
                 else:
                     my_circle.hp = min(my_circle.maxhp, my_circle.hp + 20);
                 items.remove(item);
