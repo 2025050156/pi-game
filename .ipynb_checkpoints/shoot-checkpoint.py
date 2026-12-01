@@ -145,75 +145,95 @@ class Bullet:
 # 잔상이 남지 않는 코드 & 대각선 이동 가능
 my_circle = Character(joystick.width, joystick.height)
 my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (255, 255, 255, 100))
+fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 24);
+
+state = 'standby';
 
 enemys_list = []
 
 bullets = []
 tick = 0;
 while True:
-    tick += 1;
-    if tick % 15 == 0:
-        enemys_list.append(Enemy((random.randint(0, 250), 0)));
-    command = {'move': False, 'up_pressed': False , 'down_pressed': False, 'left_pressed': False, 'right_pressed': False}
-    
-    if not joystick.button_U.value:  # up pressed
-        command['up_pressed'] = True
-        command['move'] = True
-
-    if not joystick.button_D.value:  # down pressed
-        command['down_pressed'] = True
-        command['move'] = True
-
-    if not joystick.button_L.value:  # left pressed
-        command['left_pressed'] = True
-        command['move'] = True
-
-    if not joystick.button_R.value:  # right pressed
-        command['right_pressed'] = True
-        command['move'] = True
-
-    if not joystick.button_A.value: # A pressed
-        bullet = Bullet(my_circle.center)
-        bullets.append(bullet)
-
-    my_circle.move(command)
-    for bullet in bullets:
-        bullet.collision_check(enemys_list);
-        bullet.move();
+    if state == 'playing':
+        tick += 1;
+        if tick % 15 == 0:
+            enemys_list.append(Enemy((random.randint(0, 250), 0)));
+        command = {'move': False, 'up_pressed': False , 'down_pressed': False, 'left_pressed': False, 'right_pressed': False}
         
-    #그리는 순서가 중요합니다. 배경을 먼저 깔고 위에 그림을 그리고 싶었는데 그림을 그려놓고 배경으로 덮는 결과로 될 수 있습니다.
-    my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (64, 128, 64, 100))
-    if not my_circle.isdead:
-        my_draw.ellipse(tuple(my_circle.position), outline = my_circle.outline, fill = (255, 255, 0))
+        if not joystick.button_U.value:  # up pressed
+            command['up_pressed'] = True
+            command['move'] = True
     
-    for enemy in enemys_list:
-        if enemy.state != 'die':
-            enemy.move();
-            my_draw.ellipse(tuple(enemy.position), outline = enemy.outline, fill = (255, 128, 64))
-            lefteyex = int(enemy.position[0] + (enemy.position[2] - enemy.position[0]) / 4);
-            righteyex = int(enemy.position[2] - (enemy.position[2] - enemy.position[0]) / 4 - 6);
-            eyey = int(enemy.position[1] + (enemy.position[2] - enemy.position[0]) / 4);
-            my_draw.ellipse((lefteyex, eyey, lefteyex + 5, eyey + 5), outline = '#000000', fill = (0, 0, 0));
-            my_draw.ellipse((righteyex, eyey, righteyex + 5, eyey + 5), outline = '#000000', fill = (0, 0, 0));
-            my_draw.ellipse((enemy.position[0] + 12, enemy.position[3] - 18, enemy.position[2] - 12, enemy.position[3] - 8), outline = '#000000', fill = (128, 64, 64));
-            my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[2], enemy.position[1] - 2), outline = '#000000', fill = (255, 255, 255));
-            my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[0] + int((enemy.position[2] - enemy.position[0]) * (enemy.hp / enemy.maxhp)), enemy.position[1] - 2), outline = '#000000', fill = (255, 0, 0));
-            enemy.collision_check(my_circle);
+        if not joystick.button_D.value:  # down pressed
+            command['down_pressed'] = True
+            command['move'] = True
+    
+        if not joystick.button_L.value:  # left pressed
+            command['left_pressed'] = True
+            command['move'] = True
+    
+        if not joystick.button_R.value:  # right pressed
+            command['right_pressed'] = True
+            command['move'] = True
+    
+        if not joystick.button_A.value: # A pressed
+            bullet = Bullet(my_circle.center)
+            bullets.append(bullet)
+    
+        my_circle.move(command)
+        for bullet in bullets:
+            bullet.collision_check(enemys_list);
+            bullet.move();
+            
+        #그리는 순서가 중요합니다. 배경을 먼저 깔고 위에 그림을 그리고 싶었는데 그림을 그려놓고 배경으로 덮는 결과로 될 수 있습니다.
+        my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (64, 128, 64, 100))
+        if not my_circle.isdead:
+            my_draw.ellipse(tuple(my_circle.position), outline = my_circle.outline, fill = (255, 255, 0))
+        
+        for enemy in enemys_list:
+            if enemy.state != 'die':
+                enemy.move();
+                my_draw.ellipse(tuple(enemy.position), outline = enemy.outline, fill = (255, 128, 64))
+                lefteyex = int(enemy.position[0] + (enemy.position[2] - enemy.position[0]) / 4);
+                righteyex = int(enemy.position[2] - (enemy.position[2] - enemy.position[0]) / 4 - 6);
+                eyey = int(enemy.position[1] + (enemy.position[2] - enemy.position[0]) / 4);
+                my_draw.ellipse((lefteyex, eyey, lefteyex + 5, eyey + 5), outline = '#000000', fill = (0, 0, 0));
+                my_draw.ellipse((righteyex, eyey, righteyex + 5, eyey + 5), outline = '#000000', fill = (0, 0, 0));
+                my_draw.ellipse((enemy.position[0] + 12, enemy.position[3] - 18, enemy.position[2] - 12, enemy.position[3] - 8), outline = '#000000', fill = (128, 64, 64));
+                my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[2], enemy.position[1] - 2), outline = '#000000', fill = (255, 255, 255));
+                my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[0] + int((enemy.position[2] - enemy.position[0]) * (enemy.hp / enemy.maxhp)), enemy.position[1] - 2), outline = '#000000', fill = (255, 0, 0));
+                enemy.collision_check(my_circle);
+            else:
+                enemys_list.remove(enemy);
+    
+        for bullet in bullets:
+            if bullet.state != 'hit' and bullet.position[3] >= 0:
+                my_draw.ellipse(tuple(bullet.position), outline = bullet.outline, fill = (255, 255, 255))
+            else:
+                bullets.remove(bullet);
+    
+        if not my_circle.isdead:
+            my_draw.rectangle((10, 10, 230, 20), outline = '#000000', fill = (255, 255, 255));
+            my_draw.rectangle((10, 10, int(230 * (my_circle.hp / my_circle.maxhp)), 20), outline = '#000000', fill = (0, 255, 0));
         else:
-            enemys_list.remove(enemy);
-
-    for bullet in bullets:
-        if bullet.state != 'hit':
-            my_draw.ellipse(tuple(bullet.position), outline = bullet.outline, fill = (255, 255, 255))
-        else:
-            bullets.remove(bullet);
-
-    if not my_circle.isdead:
-        my_draw.rectangle((10, 10, 230, 20), outline = '#000000', fill = (255, 255, 255));
-        my_draw.rectangle((10, 10, int(230 * (my_circle.hp / my_circle.maxhp)), 20), outline = '#000000', fill = (0, 255, 0));
-
-    if my_circle.isdead == 'die':
-        pass;
-
-    #좌표는 동그라미의 왼쪽 위, 오른쪽 아래 점 (x1, y1, x2, y2)
-    joystick.disp.image(my_image);
+            state = 'gameover';
+        #좌표는 동그라미의 왼쪽 위, 오른쪽 아래 점 (x1, y1, x2, y2)
+        joystick.disp.image(my_image);
+    elif state == 'gameover':
+        my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (160, 88, 88, 100));
+        my_draw.text((50, 60), "Game over", font=fnt, fill=(255, 224, 224, 100));
+        my_draw.text((10, 150), "Press [B] to restart", font=fnt, fill=(255, 255, 255, 100));
+        if not joystick.button_B.value: # B pressed
+            my_circle.hp = my_circle.maxhp;
+            my_circle.isdead = False;
+            enemys_list.clear();
+            bullets.clear();
+            state = 'playing';
+        joystick.disp.image(my_image);
+    else:
+        my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (84, 194, 75, 100));
+        my_draw.text((70, 60), "Shoot", font=fnt, fill=(224, 255, 224, 100));
+        my_draw.text((20, 150), "Press [A] to start", font=fnt, fill=(255, 255, 255, 100));
+        if not joystick.button_A.value: # A pressed
+            state = 'playing';
+        joystick.disp.image(my_image);
