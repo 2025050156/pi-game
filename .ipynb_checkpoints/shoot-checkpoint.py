@@ -137,9 +137,6 @@ class Item:
             
     def collision_check(self, circle):
         if overlap(self.position, circle.position):
-            circle.hp -= 5;
-            if circle.hp <= 0:
-                circle.isdead = True;
             self.state = 'taken';
 
 class Bullet:
