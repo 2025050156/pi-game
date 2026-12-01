@@ -119,11 +119,34 @@ class Enemy:
                 circle.isdead = True;
             self.state = 'die';
 
+class Item:
+    def __init__(self, spawn_position, type):
+        self.appearance = 'circle'
+        self.state = 'falling'
+        self.position = np.array([spawn_position[0] - 10, spawn_position[1] - 10, spawn_position[0] + 10, spawn_position[1] + 10])
+        self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
+        self.outline = "#000000"
+        self.type = type
+        self.speed = 5;
+
+    def move(self):
+        self.position[1] += self.speed;
+        self.position[3] += self.speed;
+        if self.position[1] >= 250:
+            self.state = 'disappeared';
+            
+    def collision_check(self, circle):
+        if overlap(self.position, circle.position):
+            circle.hp -= 5;
+            if circle.hp <= 0:
+                circle.isdead = True;
+            self.state = 'taken';
+
 class Bullet:
-    def __init__(self, position):
+    def __init__(self, position, speed = 10, damage = 2):
         self.appearance = 'rectangle'
-        self.speed = 10;
-        self.damage = 10;
+        self.speed = speed;
+        self.damage = damage;
         self.position = np.array([position[0]-3, position[1]-3, position[0]+3, position[1]+3])
         self.state = None
         self.outline = "#404040"
@@ -137,7 +160,7 @@ class Bullet:
             collision = overlap(self.position, enemy.position)
             
             if collision:
-                enemy.hp -= 2;
+                enemy.hp -= self.damage;
                 if enemy.hp <= 0:
                     enemy.state = 'die';
                 self.state = 'hit'
@@ -150,14 +173,23 @@ fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 24);
 state = 'standby';
 
 enemys_list = []
-
+items = [];
 bullets = []
 tick = 0;
+bulletspeedtimer = 0;
+bulletdamagetimer = 0;
 while True:
     if state == 'playing':
         tick += 1;
+        if bulletspeedtimer > 0:
+            bulletspeedtimer -= 1;
+        if bulletdamagetimer > 0:
+            bulletdamagetimer -= 1;
         if tick % 15 == 0:
-            enemys_list.append(Enemy((random.randint(0, 250), 0)));
+            if random.randint(0, 5) == 0:
+                items.append(Item((random.randint(0, 250), 0), random.randint(1, 3)));
+            else:
+                enemys_list.append(Enemy((random.randint(0, 250), 0)));
         command = {'move': False, 'up_pressed': False , 'down_pressed': False, 'left_pressed': False, 'right_pressed': False}
         
         if not joystick.button_U.value:  # up pressed
@@ -177,7 +209,15 @@ while True:
             command['move'] = True
     
         if not joystick.button_A.value: # A pressed
-            bullet = Bullet(my_circle.center)
+            if bulletspeedtimer > 0:
+                bs = 30;
+            else:
+                bs = 10;
+            if bulletdamagetimer > 0:
+                bd = 6;
+            else:
+                bd = 2;
+            bullet = Bullet(my_circle.center, bs, bd);
             bullets.append(bullet)
     
         my_circle.move(command)
@@ -205,6 +245,27 @@ while True:
                 enemy.collision_check(my_circle);
             else:
                 enemys_list.remove(enemy);
+        for item in items:
+            if item.state == 'taken':
+                if item.type == 1:
+                    bulletspeedtimer = 100;
+                elif item.type == 2:
+                    bulletdamagetimer = 100;
+                else:
+                    my_circle.hp = min(my_circle.maxhp, my_circle.hp + 20);
+                items.remove(item);
+            elif item.state == 'disappeared':
+                items.remove(item);
+            else:
+                item.move();
+                if item.type == 1:
+                    itemfill = 0, 255, 255, 100;
+                elif item.type == 2:
+                    itemfill = 255, 255, 0, 100;
+                else:
+                    itemfill = 0, 0, 255, 100;
+                my_draw.ellipse(tuple(item.position), outline = '#000000', fill = itemfill);
+                item.collision_check(my_circle);
     
         for bullet in bullets:
             if bullet.state != 'hit' and bullet.position[3] >= 0:
@@ -228,6 +289,7 @@ while True:
             my_circle.isdead = False;
             enemys_list.clear();
             bullets.clear();
+            items.clear();
             state = 'playing';
         joystick.disp.image(my_image);
     else:
