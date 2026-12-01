@@ -226,6 +226,8 @@ while True:
         my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (64, 128, 64, 100))
         if not my_circle.isdead:
             my_draw.ellipse(tuple(my_circle.position), outline = my_circle.outline, fill = (255, 255, 0))
+            my_draw.ellipse((my_circle.position[0] + 10, my_circle.position[1] + 10, my_circle.position[0] + 15, my_circle.position[1] + 15), outline = my_circle.outline, fill = (0, 0, 0))
+            my_draw.ellipse((my_circle.position[2] - 15, my_circle.position[1] + 10, my_circle.position[2] - 10, my_circle.position[1] + 15), outline = my_circle.outline, fill = (0, 0, 0))
         
         for enemy in enemys_list:
             if enemy.state != 'die':
