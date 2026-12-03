@@ -69,9 +69,9 @@ class Character:
     def __init__(self, width, height):
         self.appearance = 'circle'
         self.state = None
-        self.position = np.array([width/2 - 20, height/2 + 70, width/2 + 20, height/2 + 100])
+        self.position = [width/2 - 20, height/2 + 70, width/2 + 20, height/2 + 100]
         # 총알 발사를 위한 캐릭터 중앙 점 추가
-        self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
+        self.center = [(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2]
         self.outline = "#000000"
         self.speed = 10;
         self.maxhp = 50;
@@ -99,8 +99,8 @@ class Enemy:
     def __init__(self, spawn_position):
         self.appearance = 'circle'
         self.state = 'alive'
-        self.position = np.array([spawn_position[0] - 20, spawn_position[1] - 20, spawn_position[0] + 20, spawn_position[1] + 20])
-        self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
+        self.position = [spawn_position[0] - 20, spawn_position[1] - 20, spawn_position[0] + 20, spawn_position[1] + 20]
+        self.center = [(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2]
         self.outline = "#000000"
         self.maxhp = 10;
         self.hp = self.maxhp;
@@ -123,8 +123,7 @@ class Item:
     def __init__(self, spawn_position, type):
         self.appearance = 'circle'
         self.state = 'falling'
-        self.position = np.array([spawn_position[0] - 10, spawn_position[1] - 10, spawn_position[0] + 10, spawn_position[1] + 10])
-        self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2])
+        self.position = [spawn_position[0] - 10, spawn_position[1] - 10, spawn_position[0] + 10, spawn_position[1] + 10];
         self.outline = "#000000"
         self.type = type
         self.speed = 5;
@@ -144,7 +143,7 @@ class Bullet:
         self.appearance = 'rectangle'
         self.speed = speed;
         self.damage = damage;
-        self.position = np.array([position[0]-3, position[1]-3, position[0]+3, position[1]+3])
+        self.position = [position[0]-3, position[1]-3, position[0]+3, position[1]+3];
         self.state = None
         self.outline = "#404040"
 
@@ -175,6 +174,9 @@ bullets = []
 tick = 0;
 bulletspeedtimer = 0;
 bulletdamagetimer = 0;
+backpos = (0, 0, joystick.width, joystick.height);
+pos = [];  # 풀링된 리스트(매번 새로 생성 방지)
+hpbarpos = (10, 10, 230, 20);
 while True:
     if state == 'playing':
         tick += 1;
@@ -223,24 +225,59 @@ while True:
             bullet.move();
             
         #그리는 순서가 중요합니다. 배경을 먼저 깔고 위에 그림을 그리고 싶었는데 그림을 그려놓고 배경으로 덮는 결과로 될 수 있습니다.
-        my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (64, 128, 64, 100))
+        my_draw.rectangle(backpos, fill = (64, 128, 64, 100))
         if not my_circle.isdead:
-            my_draw.ellipse(tuple(my_circle.position), outline = my_circle.outline, fill = (255, 255, 0))
-            my_draw.ellipse((my_circle.position[0] + 10, my_circle.position[1] + 10, my_circle.position[0] + 15, my_circle.position[1] + 15), outline = my_circle.outline, fill = (0, 0, 0))
-            my_draw.ellipse((my_circle.position[2] - 15, my_circle.position[1] + 10, my_circle.position[2] - 10, my_circle.position[1] + 15), outline = my_circle.outline, fill = (0, 0, 0))
+            my_draw.ellipse(my_circle.position, outline = my_circle.outline, fill = (255, 255, 0))
+            pos.clear();
+            pos.append(my_circle.position[0] + 10)
+            pos.append(my_circle.position[1] + 10)
+            pos.append(my_circle.position[0] + 15)
+            pos.append(my_circle.position[1] + 15);
+            my_draw.ellipse(pos, outline = my_circle.outline, fill = (0, 0, 0));
+            pos.clear();
+            pos.append(my_circle.position[2] - 15);
+            pos.append(my_circle.position[1] + 10);
+            pos.append(my_circle.position[2] - 10);
+            pos.append(my_circle.position[1] + 15);
+            my_draw.ellipse(pos, outline = my_circle.outline, fill = (0, 0, 0))
         
         for enemy in enemys_list:
             if enemy.state != 'die':
                 enemy.move();
-                my_draw.ellipse(tuple(enemy.position), outline = enemy.outline, fill = (255, 128, 64))
+                my_draw.ellipse(enemy.position, outline = enemy.outline, fill = (255, 128, 64))
                 lefteyex = int(enemy.position[0] + (enemy.position[2] - enemy.position[0]) / 4);
                 righteyex = int(enemy.position[2] - (enemy.position[2] - enemy.position[0]) / 4 - 6);
                 eyey = int(enemy.position[1] + (enemy.position[2] - enemy.position[0]) / 4);
-                my_draw.ellipse((lefteyex, eyey, lefteyex + 5, eyey + 5), outline = '#000000', fill = (0, 0, 0));
-                my_draw.ellipse((righteyex, eyey, righteyex + 5, eyey + 5), outline = '#000000', fill = (0, 0, 0));
-                my_draw.ellipse((enemy.position[0] + 12, enemy.position[3] - 18, enemy.position[2] - 12, enemy.position[3] - 8), outline = '#000000', fill = (128, 64, 64));
-                my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[2], enemy.position[1] - 2), outline = '#000000', fill = (255, 255, 255));
-                my_draw.rectangle((enemy.position[0], enemy.position[1] - 10, enemy.position[0] + int((enemy.position[2] - enemy.position[0]) * (enemy.hp / enemy.maxhp)), enemy.position[1] - 2), outline = '#000000', fill = (255, 0, 0));
+                pos.clear();
+                pos.append(lefteyex);
+                pos.append(eyey);
+                pos.append(lefteyex + 5);
+                pos.append(eyey + 5);
+                my_draw.ellipse(pos, outline = '#000000', fill = (0, 0, 0));
+                pos.clear();
+                pos.append(righteyex);
+                pos.append(eyey);
+                pos.append(righteyex + 5);
+                pos.append(eyey + 5);
+                my_draw.ellipse(pos, outline = '#000000', fill = (0, 0, 0));
+                pos.clear();
+                pos.append(enemy.position[0] + 12);
+                pos.append(enemy.position[3] - 18);
+                pos.append(enemy.position[2] - 12);
+                pos.append(enemy.position[3] - 8);
+                my_draw.ellipse(pos, outline = '#000000', fill = (128, 64, 64));
+                pos.clear();
+                pos.append(enemy.position[0]);
+                pos.append(enemy.position[1] - 10);
+                pos.append(enemy.position[2]);
+                pos.append(enemy.position[1] - 2);
+                my_draw.rectangle(pos, outline = '#000000', fill = (255, 255, 255));
+                pos.clear();
+                pos.append(enemy.position[0]);
+                pos.append(enemy.position[1] - 10);
+                pos.append(enemy.position[0] + int((enemy.position[2] - enemy.position[0]) * (enemy.hp / enemy.maxhp)));
+                pos.append(enemy.position[1] - 2);
+                my_draw.rectangle(pos, outline = '#000000', fill = (255, 0, 0));
                 enemy.collision_check(my_circle);
             else:
                 enemys_list.remove(enemy);
@@ -263,24 +300,29 @@ while True:
                     itemfill = 255, 255, 0, 100;
                 else:
                     itemfill = 0, 0, 255, 100;
-                my_draw.ellipse(tuple(item.position), outline = '#000000', fill = itemfill);
+                my_draw.ellipse(item.position, outline = '#000000', fill = itemfill);
                 item.collision_check(my_circle);
     
         for bullet in bullets:
             if bullet.state != 'hit' and bullet.position[3] >= 0:
-                my_draw.ellipse(tuple(bullet.position), outline = bullet.outline, fill = (255, 255, 255))
+                my_draw.ellipse(bullet.position, outline = bullet.outline, fill = (255, 255, 255))
             else:
                 bullets.remove(bullet);
     
         if not my_circle.isdead:
-            my_draw.rectangle((10, 10, 230, 20), outline = '#000000', fill = (255, 255, 255));
-            my_draw.rectangle((10, 10, int(230 * (my_circle.hp / my_circle.maxhp)), 20), outline = '#000000', fill = (0, 255, 0));
+            my_draw.rectangle(hpbarpos, outline = '#000000', fill = (255, 255, 255));
+            pos.clear();
+            pos.append(10);
+            pos.append(10);
+            pos.append(int(230 * (my_circle.hp / my_circle.maxhp)));
+            pos.append(20);
+            my_draw.rectangle(pos, outline = '#000000', fill = (0, 255, 0));
         else:
             state = 'gameover';
         #좌표는 동그라미의 왼쪽 위, 오른쪽 아래 점 (x1, y1, x2, y2)
         joystick.disp.image(my_image);
     elif state == 'gameover':
-        my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (160, 88, 88, 100));
+        my_draw.rectangle(backpos, fill = (160, 88, 88, 100));
         my_draw.text((50, 60), "Game over", font=fnt, fill=(255, 224, 224, 100));
         my_draw.text((10, 150), "Press [B] to restart", font=fnt, fill=(255, 255, 255, 100));
         if not joystick.button_B.value: # B pressed
@@ -292,7 +334,7 @@ while True:
             state = 'playing';
         joystick.disp.image(my_image);
     else:
-        my_draw.rectangle((0, 0, joystick.width, joystick.height), fill = (84, 194, 75, 100));
+        my_draw.rectangle(backpos, fill = (84, 194, 75, 100));
         my_draw.text((70, 60), "Shoot", font=fnt, fill=(224, 255, 224, 100));
         my_draw.text((20, 150), "Press [A] to start", font=fnt, fill=(255, 255, 255, 100));
         if not joystick.button_A.value: # A pressed
