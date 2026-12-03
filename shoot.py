@@ -5,7 +5,6 @@ import board;
 from digitalio import DigitalInOut, Direction;
 from PIL import Image, ImageDraw, ImageFont;
 from adafruit_rgb_display.st7789 import ST7789;
-import numpy as np;
 
 class Joystick:
     def __init__(self):
@@ -332,6 +331,8 @@ while True:
             enemys_list.clear();
             bullets.clear();
             items.clear();
+            bulletspeedtimer = 0;
+            bulletdamagetimer = 0;
             state = 'playing';
         joystick.disp.image(my_image);
     else:
