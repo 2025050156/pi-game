@@ -93,7 +93,8 @@ class Character:
                 self.position[2] += self.speed;
                 
         #center update
-        self.center = np.array([(self.position[0] + self.position[2]) / 2, (self.position[1] + self.position[3]) / 2]);
+        self.center[0] = (self.position[0] + self.position[2]) / 2;
+        self.center[1] = (self.position[1] + self.position[3]) / 2;
 
 class Enemy:
     def __init__(self, spawn_position):
